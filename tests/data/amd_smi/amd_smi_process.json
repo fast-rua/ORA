@@ -1,0 +1,429 @@
+[
+    {
+        "gpu": 0,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4128000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1964000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 6092000,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 134,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "gpu": 1,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4128000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1964000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 6092000,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 134,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "gpu": 2,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4128000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1964000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 6092000,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 134,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "gpu": 3,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4128000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1964000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 6092000,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 134,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "gpu": 4,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4128000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1964000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 6092000,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 160,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "gpu": 5,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4128000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1964000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 6092000,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 160,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "gpu": 6,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4128000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1964000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 6092000,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 128,
+                        "unit": "ms"
+                    }
+                }
+            },
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3495452,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 8224000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 1197544000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 1598078976,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 0,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 0,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "gpu": 7,
+        "process_list": [
+            {
+                "process_info": {
+                    "name": "/usr/bin/python3.12",
+                    "pid": 3469151,
+                    "memory_usage": {
+                        "gtt_mem": {
+                            "value": 4156000,
+                            "unit": "B"
+                        },
+                        "cpu_mem": {
+                            "value": 0,
+                            "unit": "B"
+                        },
+                        "vram_mem": {
+                            "value": 151935468000,
+                            "unit": "B"
+                        }
+                    },
+                    "mem_usage": {
+                        "value": 156867436544,
+                        "unit": "B"
+                    },
+                    "usage": {
+                        "gfx": {
+                            "value": 0,
+                            "unit": "ns"
+                        },
+                        "enc": {
+                            "value": 0,
+                            "unit": "ns"
+                        }
+                    },
+                    "sdma_usage": {
+                        "value": 7156274,
+                        "unit": "us"
+                    },
+                    "cu_occupancy": 0,
+                    "evicted_time": {
+                        "value": 166,
+                        "unit": "ms"
+                    }
+                }
+            }
+        ]
+    }
+]

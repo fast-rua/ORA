@@ -407,12 +407,25 @@ def libero_pro_runtime(
         if isinstance(timing, Mapping):
             checks.append(motion_timing_check(timing, environment_overrides=lane_environment))
     if runtime.get("require_gpu", True):
-        nvidia = shutil.which("nvidia-smi")
-        result = subprocess.run(
-            [nvidia, "-L"], capture_output=True, text=True, timeout=30, check=False,
-        ) if nvidia else None
-        checks.append(_check(
-            "gpu", bool(result and result.returncode == 0 and result.stdout.strip()),
-            result.stdout.strip() if result else "nvidia-smi unavailable",
-        ))
+        checks.append(_gpu_check())
     return checks
+
+
+def _gpu_check() -> dict[str, Any]:
+    """Some GPU is listed: by nvidia-smi, or by the AMD query when ORA_GPU_QUERY=amd."""
+    from ora.orchestrator.preflight.resource_inventory import amd_gpu_devices, amd_gpu_query_selected
+    from ora.orchestrator.preflight.resources import ExecutionResourceError
+    try:
+        if amd_gpu_query_selected():
+            return _check("gpu", True, "\n".join(
+                f"GPU {d['index']}: AMD GPU {d['bdf']} (UUID: {d['uuid']})" for d in amd_gpu_devices()))
+    except ExecutionResourceError as exc:
+        return _check("gpu", False, str(exc))
+    nvidia = shutil.which("nvidia-smi")
+    result = subprocess.run(
+        [nvidia, "-L"], capture_output=True, text=True, timeout=30, check=False,
+    ) if nvidia else None
+    return _check(
+        "gpu", bool(result and result.returncode == 0 and result.stdout.strip()),
+        result.stdout.strip() if result else "nvidia-smi unavailable",
+    )

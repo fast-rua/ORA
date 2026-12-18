@@ -213,11 +213,19 @@ def check_gpu(index: int | None) -> None:
     """Refuse a ``--gpu`` index this machine's driver does not list."""
     if index is None:
         return
+    from ora.orchestrator.preflight.resource_inventory import amd_gpu_devices, amd_gpu_query_selected
+    from ora.orchestrator.preflight.resources import ExecutionResourceError
     try:
-        listed = subprocess.run(["nvidia-smi", "--query-gpu=index", "--format=csv,noheader"], capture_output=True,
-                                text=True, timeout=60, check=True).stdout.split()
-    except (OSError, subprocess.SubprocessError) as exc:
-        raise RuntimeError(f"--gpu {index}: cannot list this machine's GPUs with nvidia-smi: {exc}") from exc
+        amd = amd_gpu_query_selected()
+        listed = [device["index"] for device in amd_gpu_devices()] if amd else None
+    except ExecutionResourceError as exc:
+        raise RuntimeError(f"--gpu {index}: cannot list this machine's GPUs: {exc}") from exc
+    if listed is None:
+        try:
+            listed = subprocess.run(["nvidia-smi", "--query-gpu=index", "--format=csv,noheader"], capture_output=True,
+                                    text=True, timeout=60, check=True).stdout.split()
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise RuntimeError(f"--gpu {index}: cannot list this machine's GPUs with nvidia-smi: {exc}") from exc
     if str(index) not in listed:
         raise ValueError(f"--gpu {index}: this machine's GPUs are {', '.join(listed) or 'none'}")
 
