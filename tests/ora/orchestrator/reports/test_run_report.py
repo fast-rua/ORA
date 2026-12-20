@@ -149,6 +149,25 @@ def test_a_post_seal_correction_from_the_namespace_marks_a_run_infrastructure_in
     assert "infrastructure_invalid (C-001)" in run_report.render_markdown(report)
 
 
+@pytest.mark.parametrize("jobs", [1, 2])
+def test_discovered_corrections_stay_in_their_namespace(tmp_path, jobs):
+    first = write_run(tmp_path / "first", "conveyor")
+    second = write_run(tmp_path / "second", "conveyor")
+    third = write_run(tmp_path / "third", "conveyor")
+    write_correction(tmp_path / "first", "C-001", first)
+    write_correction(tmp_path / "second", "C-002", second)
+    write_correction(tmp_path / "second", "C-003", second)
+
+    report = run_report.build_report([second, first, third], jobs=jobs)
+    records = report["runs"]
+    assert records[0]["correction"]["correction_id"] == "C-002"
+    assert records[1]["correction"]["correction_id"] == "C-001"
+    assert records[2]["correction"] is None
+    assert [item["correction_id"] for item in report["corrections"]] == ["C-001", "C-002"]
+    assert report["total"]["valid_attempts"] == 1
+    assert report["total"]["learning_eligible_runs"] == 1
+
+
 @pytest.mark.parametrize(("cited", "mismatched"), [
     ({"evaluation_sha256": "0" * 64}, ["evaluation.json"]),
     ({"seal_sha256": "1" * 64}, ["seal.json"]),
