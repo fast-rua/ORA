@@ -157,7 +157,10 @@ replacement.
 the sealed source commit, and makes the files read-only. Later revalidation
 (`ora revalidate`) writes separate reports and never changes the sealed run.
 The run report also reads operator corrections under
-`<namespace>/diagnostics/corrections/`. A correction overrides validity and
+`<namespace>/diagnostics/corrections/`. Automatically discovered corrections
+apply only to runs in that namespace, even when another namespace reuses a
+run ID. Explicit `--corrections` inputs apply to the whole selection by run ID.
+A correction overrides validity and
 learning eligibility while the sealed evaluation is kept, and a hash mismatch
 is flagged.
 

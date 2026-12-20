@@ -19,7 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 from ..evaluation.metrics_values import _integer, _round, summarize
 from .events import api_equivalent_cost, metrics_tokens, scan_agent_events
@@ -114,12 +114,11 @@ def _sha256(path: Path) -> str | None:
 
 # -- post-seal corrections ----------------------------------------------------
 
-def correction_paths(run_dirs: Iterable[Path]) -> list[Path]:
-    """Every correction record under the namespaces of ``run_dirs`` (``<namespace>/runs/<run>``)."""
+def correction_paths(runs_dir: Path) -> list[Path]:
+    """Correction records for one ``<namespace>/runs`` directory."""
 
-    folders = sorted({run.parent.parent / "diagnostics" / "corrections"
-                      for run in run_dirs if run.parent.name == "runs"})
-    return [path for folder in folders if folder.is_dir() for path in sorted(folder.glob("*.json"))]
+    folder = runs_dir.parent / "diagnostics" / "corrections"
+    return sorted(folder.glob("*.json")) if runs_dir.name == "runs" and folder.is_dir() else []
 
 
 def load_corrections(paths: Sequence[Path]) -> tuple[dict[str, dict[str, Any]], list[dict], list[dict]]:

@@ -83,9 +83,9 @@ def discover_runs(namespace: Path, cohorts: Sequence[str] = ()) -> list[Path]:
     return [run for _cohort, _name, run in sorted(found)]
 
 
-def _read(run: Path, pricing: Mapping[str, Any], corrections: Mapping[str, Mapping]) -> tuple[str, Any]:
+def _read(run: Path, pricing: Mapping[str, Any], corrections: Mapping[Path, Mapping]) -> tuple[str, Any]:
     try:
-        return "run", read_run(run, pricing, corrections)
+        return "run", read_run(run, pricing, corrections[run.parent])
     except (RunReadError, OSError) as exc:
         return "error", {"run_dir": str(run), "error": str(exc)}
 
@@ -130,24 +130,33 @@ def build_report(
 
     runs = [Path(path).absolute() for path in run_dirs]
     table = load_pricing() if pricing is None else dict(pricing)
-    paths = correction_paths(runs) if corrections is None else [
-        item for path in map(Path, corrections)
-        for item in (sorted(path.glob("*.json")) if path.is_dir() else [path])]
-    by_run, listing, correction_warnings = load_corrections(paths)
-    reader = partial(_read, pricing=table, corrections=by_run)
+    parents = sorted({run.parent for run in runs})
+    if corrections is None:
+        by_parent, listing, correction_warnings = {}, [], []
+        for parent in parents:
+            by_parent[parent], entries, warnings = load_corrections(correction_paths(parent))
+            listing.extend(entries)
+            correction_warnings.extend(warnings)
+    else:
+        paths = [item for path in map(Path, corrections)
+                 for item in (sorted(path.glob("*.json")) if path.is_dir() else [path])]
+        by_run, listing, correction_warnings = load_corrections(paths)
+        by_parent = {parent: by_run for parent in parents}
+    reader = partial(_read, pricing=table, corrections=by_parent)
     if jobs > 1 and len(runs) > 1:
         with ProcessPoolExecutor(max_workers=min(jobs, len(runs))) as pool:
             outcomes = list(pool.map(reader, runs))
     else:
         outcomes = [reader(run) for run in runs]
     records = [value for kind, value in outcomes if kind == "run"]
-    applied = {record["run_id"] for record in records if record["correction"] is not None}
+    applied = {(record["correction"]["path"], record["run_id"]) for record in records
+               if record["correction"] is not None}
     return _public({
         "schema": REPORT_SCHEMA, "definitions": DEFINITIONS,
         "inputs": {"run_dirs": [str(run) for run in runs]},
         "pricing": _pricing_summary(table),
-        "corrections": [{**item, "runs": [name for name in item["runs"] if name in applied]}
-                        for item in listing if any(name in applied for name in item["runs"])],
+        "corrections": [{**item, "runs": names} for item in listing
+                        if (names := [name for name in item["runs"] if (item["path"], name) in applied])],
         "runs": records, **group_reports(records),
         "errors": [value for kind, value in outcomes if kind == "error"],
         "warnings": correction_warnings + _binding_warnings(records),
