@@ -4,6 +4,24 @@ What changed in each ORA release and what an upgrade needs, newest first. Each
 release's [page on GitHub](https://github.com/fast-rua/ORA/releases) adds its
 highlights and results.
 
+## 0.1.1 — 2026-12-30
+
+### Fixed
+
+- `ora setup --env robodojo` installs again
+  ([#5](https://github.com/fast-rua/ORA/issues/5)). RoboDojo's dataset had its
+  history rewritten upstream on 2026-12-01, and the asset revision ORA pins,
+  `1127bda`, answered 404. The installer now reads that commit from a mirror,
+  [FastRUA/robodojo-assets](https://huggingface.co/datasets/FastRUA/robodojo-assets),
+  and checks out the same revision; the asset files come from upstream, and
+  from the mirror when upstream no longer serves one. The pins, the task
+  contracts and the results do not change.
+
+### Upgrade
+
+- An existing RoboDojo installation needs nothing. One that stopped at the
+  asset download continues when `ora setup --env robodojo` runs again.
+
 ## 0.1.0 — 2026-11-18
 
 The harness is rebuilt around one motion base and a new agent core. An open

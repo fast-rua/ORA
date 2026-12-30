@@ -15,9 +15,9 @@ authors:
     given-names: Shaoxiong
   - family-names: Zhang
     given-names: Hao
-version: "0.1.0"
+version: "0.1.1"
 # Set date-released to the release date in the last commit before the cut; the cut refuses an older date.
-date-released: "2026-11-18"
+date-released: "2026-12-30"
 url: "https://fastrua.ai/ora/"
 repository-code: "https://github.com/fast-rua/ORA"
 license: Apache-2.0

@@ -1,6 +1,6 @@
 {
   "name": "ora-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "ORA's web page for a live run (`ora web`): the conversation, the robot's cameras and each step's images on one screen, over the run's Pi RPC. Seeded from Watercol/pi-web-ui (MIT).",
   "license": "Apache-2.0",

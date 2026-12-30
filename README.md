@@ -43,7 +43,7 @@ v0.1 follows October's preview. With the open-weight DeepSeek-V4.1-Flash it solv
 </tr>
 </table>
 
-[Release notes](https://github.com/fast-rua/ORA/releases/tag/v0.1.0) · [Changelog](CHANGELOG.md) · `2026/11/18` ORA v0.1 · `2026/10/15` [ORA preview](https://fastrua.ai/blog/2026-10-ora/)
+[Release notes](https://github.com/fast-rua/ORA/releases/tag/v0.1.0) · [Changelog](CHANGELOG.md) · `2026/12/30` [v0.1.1](https://github.com/fast-rua/ORA/releases/tag/v0.1.1) fixes RoboDojo's installation · `2026/11/18` ORA v0.1 · `2026/10/15` [ORA preview](https://fastrua.ai/blog/2026-10-ora/)
 
 ## Results
 
@@ -99,7 +99,7 @@ An agent works in a loop. The model asks for an action; the harness, with its ma
 
 ## Versions
 
-`main` is the latest release, and every release keeps its tag: `v0.1.0` is this one, and [`v0.1.0-preview`](https://github.com/fast-rua/ORA/tree/v0.1.0-preview) is October's preview, unchanged. To stay on a version, check out its tag and follow that version's README; from v0.1.0 on, `install.sh | sh -s -- --ref TAG` installs a given release. What changed and what an upgrade needs is in the [changelog](CHANGELOG.md).
+`main` is the latest release, and every release keeps its tag: `v0.1.1` is this one, `v0.1.0` the release it fixes, and [`v0.1.0-preview`](https://github.com/fast-rua/ORA/tree/v0.1.0-preview) is October's preview, unchanged. To stay on a version, check out its tag and follow that version's README; from v0.1.0 on, `install.sh | sh -s -- --ref TAG` installs a given release. What changed and what an upgrade needs is in the [changelog](CHANGELOG.md).
 
 ## Contributing
 

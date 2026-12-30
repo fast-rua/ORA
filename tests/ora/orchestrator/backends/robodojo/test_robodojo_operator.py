@@ -55,20 +55,67 @@ def test_robodojo_installer_validates_python_base_and_editable_paths(
     assert calls[0] == ("uv", "venv", "--python", base, "--seed", installer.root / "env")
 
 
-def test_robodojo_installer_initializes_cone_mode_before_asset_selection(
+def test_robodojo_installer_checks_the_pinned_assets_out_of_the_commit_pack(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from ora.environment.backends.robodojo.installation.setup_runtime import ASSET_REV, Installer
+    """Upstream no longer serves ASSET_REV: its pack gives the same commit, Assets only, and a rerun needs no pack."""
+    from ora.environment.backends.robodojo.installation import setup_runtime
 
-    installer = Installer(tmp_path / "runtime")
-    (installer.assets / ".git").mkdir(parents=True)
-    calls = []
-    monkeypatch.setattr(installer, "run", lambda *args, **_kwargs: calls.append(args) or "")
-    installer.clone("https://example.invalid/assets", installer.assets, ASSET_REV)
-    cone = calls.index(("git", "sparse-checkout", "init", "--cone"))
-    selected = calls.index(("git", "sparse-checkout", "set", "Assets"))
-    checkout = calls.index(("git", "checkout", "--detach", ASSET_REV))
-    assert cone < selected < checkout
+    def git(*args, **kwargs):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+                              cwd=tmp_path / "upstream", check=True, capture_output=True, **kwargs).stdout
+
+    (tmp_path / "upstream/Assets/Object").mkdir(parents=True)
+    (tmp_path / "upstream/ckpt").mkdir()
+    git("init", "--quiet")
+    for number in range(2):  # the pinned commit has a parent, which the pack leaves out
+        (tmp_path / "upstream/Assets/Object/cup.usd").write_text(f"cup {number}\n")
+        (tmp_path / "upstream/ckpt/weights").write_text("weights\n")
+        git("add", ".")
+        git("commit", "--quiet", "-m", f"commit {number}")
+    revision = git("rev-parse", "HEAD").decode().strip()
+    tree = git("rev-list", "--objects", "--no-object-names", "HEAD^{tree}").decode()
+    pack = tmp_path / "commit.pack"
+    pack.write_bytes(git("pack-objects", "--stdout", input=(revision + "\n" + tree).encode()))
+    monkeypatch.setattr(setup_runtime, "ASSET_REV", revision)
+    monkeypatch.setattr(setup_runtime, "ASSET_PACK_URL", pack.as_uri())
+    installer = setup_runtime.Installer(tmp_path / "runtime")
+
+    monkeypatch.setattr(setup_runtime, "ASSET_PACK_SHA256", "0" * 64)
+    with pytest.raises(RuntimeError, match="Asset pack hash mismatch"):
+        installer.checkout_assets()
+    monkeypatch.setattr(setup_runtime, "ASSET_PACK_SHA256", hashlib.sha256(pack.read_bytes()).hexdigest())
+    installer.checkout_assets()
+    assert installer.run("git", "rev-parse", "HEAD", cwd=installer.assets, capture=True) == revision
+    assert (installer.assets / "Assets/Object/cup.usd").read_text() == "cup 1\n"
+    assert not (installer.assets / "ckpt").exists()
+    assert installer.run("git", "status", "--porcelain", cwd=installer.assets, capture=True) == ""
+
+    monkeypatch.setattr(setup_runtime, "ASSET_PACK_URL", (tmp_path / "gone.pack").as_uri())
+    installer.checkout_assets()
+    (installer.assets / "Assets/Object/cup.usd").write_text("edited\n")
+    with pytest.raises(RuntimeError, match="Refusing to modify dirty checkout"):
+        installer.checkout_assets()
+
+
+def test_robodojo_installer_reads_assets_from_the_mirror_when_upstream_stops_serving_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from ora.environment.backends.robodojo.installation import setup_runtime
+
+    installer, calls = setup_runtime.Installer(tmp_path / "runtime"), []
+
+    def run(*args, **_kwargs):
+        calls.append(args)
+        if args[:3] == ("git", "lfs", "pull"):
+            raise subprocess.CalledProcessError(2, args)
+
+    monkeypatch.setattr(installer, "run", run)
+    monkeypatch.setattr(installer, "checkout_assets", lambda: None)
+    monkeypatch.setattr(installer, "verify_assets", lambda: calls.append("verified"))
+    installer.download_assets()
+    assert calls[-2:] == [("git", "-c", f"lfs.url={setup_runtime.ASSET_MIRROR_URL}.git/info/lfs", "lfs", "pull",
+                           "--include=Assets/**"), "verified"]
 
 
 @pytest.mark.parametrize("noncanonical_asset", [False, True])

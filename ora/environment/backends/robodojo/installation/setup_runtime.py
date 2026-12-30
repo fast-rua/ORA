@@ -15,10 +15,18 @@ import shlex
 import subprocess
 import sys
 import time
+import urllib.request
 import zipfile
 
 DOJO_REV = "f57e1633ffed59761bc8e568cfe7530c4b33381c"
 ASSET_REV = "1127bda94f172d757386945af3eb3a6754d1a4e6"
+ASSET_URL = "https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo"
+#: Upstream rewrote the dataset's history on 2026-12-01 and no longer serves the commit ASSET_REV, only its LFS
+#: objects. The mirror holds a git pack of that one commit (its trees and LFS pointers), so an installation still
+#: checks out ASSET_REV itself, and a copy of the Assets objects for when upstream stops serving one.
+ASSET_MIRROR_URL = "https://huggingface.co/datasets/FastRUA/robodojo-assets"
+ASSET_PACK_URL = ASSET_MIRROR_URL + "/resolve/main/robodojo-1127bda.pack"
+ASSET_PACK_SHA256 = "9e03c5d76b8aba68585414f9860dbcc7762a26fe2f32ce8179e21c3304da8edf"
 PYTHON_VERSION = "3.11.15"
 SUBMODULES = {
     "third_party/IsaacLab": "afca7b09d60d8beb9c1cb28b43066499940b969b",
@@ -148,22 +156,55 @@ class Installer:
     def clone(self, url: str, target: Path, revision: str):
         if not (target / ".git").exists():
             target.parent.mkdir(parents=True, exist_ok=True)
-            clone_flags = ["--no-checkout"]
-            if target == self.assets:
-                # HF's promisor fetch can fail; LFS smudging is already disabled.
-                clone_flags += ["--depth", "1", "--sparse"]
-            else:
-                clone_flags += ["--filter=blob:none"]
-            self.run("git", "clone", *clone_flags, url, target)
-        if self.run("git", "status", "--porcelain", cwd=target, capture=True):
-            # A --no-checkout clone reports deleted paths until its first checkout.
-            if (target / ".git/index").exists():
-                raise RuntimeError(f"Refusing to modify dirty checkout {target}")
+            self.run("git", "clone", "--no-checkout", "--filter=blob:none", url, target)
+        self._refuse_dirty(target)
         self.run("git", "fetch", "origin", revision, cwd=target)
-        if target == self.assets:
-            self.run("git", "sparse-checkout", "init", "--cone", cwd=target)
-            self.run("git", "sparse-checkout", "set", "Assets", cwd=target)
         self.run("git", "checkout", "--detach", revision, cwd=target)
+
+    def _refuse_dirty(self, target: Path):
+        # A checkout that never happened (--no-checkout, git init) reports deleted paths and has no index yet.
+        if self.run("git", "status", "--porcelain", cwd=target, capture=True) and (target / ".git/index").exists():
+            raise RuntimeError(f"Refusing to modify dirty checkout {target}")
+
+    def _has_asset_commit(self) -> bool:
+        return subprocess.run(["git", "cat-file", "-e", ASSET_REV + "^{commit}"], cwd=self.assets, env=self.env,
+                              stderr=subprocess.DEVNULL).returncode == 0
+
+    def _asset_pack(self) -> Path:
+        """The pack of ASSET_REV, downloaded once and checked against ASSET_PACK_SHA256."""
+        pack = self.root / "cache" / ASSET_PACK_URL.rsplit("/", 1)[1]
+        if not pack.is_file() or hashlib.sha256(pack.read_bytes()).hexdigest() != ASSET_PACK_SHA256:
+            print(f"+ download {ASSET_PACK_URL}", flush=True)
+            with urllib.request.urlopen(ASSET_PACK_URL, timeout=120) as response:
+                payload = response.read()
+            digest = hashlib.sha256(payload).hexdigest()
+            if digest != ASSET_PACK_SHA256:
+                raise RuntimeError(f"Asset pack hash mismatch: {digest} != {ASSET_PACK_SHA256}")
+            partial = pack.with_suffix(".part")
+            partial.write_bytes(payload)
+            partial.replace(pack)
+        return pack
+
+    def checkout_assets(self):
+        """Check out ASSET_REV's Assets, its LFS files still pointers, from the pack of that commit."""
+        if not (self.assets / ".git").exists():
+            self.assets.mkdir(parents=True, exist_ok=True)
+            self.run("git", "init", "--quiet", cwd=self.assets)
+        self._refuse_dirty(self.assets)
+        if not self._has_asset_commit():
+            pack = self._asset_pack()
+            # The pack holds the commit without its parents: a shallow history of one commit.
+            shallow = self.assets / ".git/shallow"
+            kept = shallow.read_text().split() if shallow.exists() else []
+            shallow.write_text("".join(line + "\n" for line in sorted({*kept, ASSET_REV})))
+            print(f"+ git index-pack --stdin < {pack}", flush=True)
+            with pack.open("rb") as stream:
+                subprocess.run(["git", "index-pack", "--stdin"], cwd=self.assets, env=self.env, stdin=stream, check=True)
+        remotes = self.run("git", "remote", cwd=self.assets, capture=True).split()
+        self.run("git", "remote", "set-url" if "origin" in remotes else "add", "origin", ASSET_URL, cwd=self.assets)
+        self.run("git", "sparse-checkout", "init", "--cone", cwd=self.assets)
+        self.run("git", "sparse-checkout", "set", "Assets", cwd=self.assets)
+        self.run("git", "checkout", "--detach", ASSET_REV, cwd=self.assets)
 
     def sources(self):
         self.clone("https://github.com/RoboDojo-Benchmark/RoboDojo.git", self.source, DOJO_REV)
@@ -185,13 +226,16 @@ class Installer:
         exclude.write_text(current)
 
     def download_assets(self):
-        self.clone("https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo", self.assets, ASSET_REV)
-        self.run("git", "sparse-checkout", "init", "--cone", cwd=self.assets)
-        self.run("git", "sparse-checkout", "set", "Assets", cwd=self.assets)
+        self.checkout_assets()
         self.run("git", "lfs", "install", "--local", cwd=self.assets)
         self.run("git", "config", "lfs.concurrenttransfers", "32", cwd=self.assets)
         exclude = ["--exclude=" + ",".join(UPSTREAM_PURGED_ASSETS)] if UPSTREAM_PURGED_ASSETS else []
-        self.run("git", "lfs", "pull", "--include=Assets/**", *exclude, cwd=self.assets)
+        pull = ["lfs", "pull", "--include=Assets/**", *exclude]
+        try:
+            self.run("git", *pull, cwd=self.assets)
+        except subprocess.CalledProcessError:
+            print(f"  upstream did not serve every asset; the rest from {ASSET_MIRROR_URL}", flush=True)
+            self.run("git", "-c", f"lfs.url={ASSET_MIRROR_URL}.git/info/lfs", *pull, cwd=self.assets)
         self.verify_assets()
 
     def verify_assets(self):

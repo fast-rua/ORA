@@ -134,8 +134,12 @@ Asset setup downloads all `Assets/**`, including `Traj`, from the immutable
 HF revision. The four directories checked by upstream `init_assets.sh` are
 insufficient for all tasks: `imitate_sorting_sequence` loads support-arm
 trajectories from `Assets/Traj`. Training data and checkpoints outside
-`Assets/` are excluded. A plain sparse clone avoids HF's unreliable partial
-clone/promisor fetch path; the exact revision is fetched before checkout.
+`Assets/` are excluded. Upstream rewrote the
+dataset's history on 2026-12-01 and no longer serves this commit, only its LFS
+objects. The installer therefore reads the commit (its trees and LFS pointers)
+from a 10 MB git pack in the mirror `FastRUA/robodojo-assets`, checks the
+pack's SHA-256 and checks the same revision out of it; the objects come from
+upstream, and from the mirror when upstream no longer serves one.
 Cone mode is initialized explicitly so root `.gitattributes` metadata is
 present and normal Git LFS filtering remains active. On the reference workstation's Git version,
 cone selection uses `sparse-checkout init --cone` before `set Assets`.

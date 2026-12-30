@@ -1,6 +1,6 @@
 {
   "name": "ora-pi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "ORA's default agent core on Pi (pi-agent-core / pi-coding-agent): the provider loop, request assembly, context management and agent-side evidence; tools, robot semantics and authority stay in Python. src/watch is the pi-tui front end of ora watch and ora interactive --spec",
   "type": "module",
