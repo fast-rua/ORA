@@ -1,0 +1,66 @@
+[
+    {
+        "gpu": 0,
+        "bdf": "0000:83:00.0",
+        "uuid": "860074b9-0000-1000-8092-b9746d94dea2",
+        "kfd_id": 43855,
+        "node_id": 2,
+        "partition_id": 0
+    },
+    {
+        "gpu": 1,
+        "bdf": "0000:8b:00.0",
+        "uuid": "cf0074b9-0000-1000-807b-3de220052d27",
+        "kfd_id": 27976,
+        "node_id": 3,
+        "partition_id": 0
+    },
+    {
+        "gpu": 2,
+        "bdf": "0000:93:00.0",
+        "uuid": "dd0074b9-0000-1000-80d3-788cec9e66db",
+        "kfd_id": 26434,
+        "node_id": 4,
+        "partition_id": 0
+    },
+    {
+        "gpu": 3,
+        "bdf": "0000:9b:00.0",
+        "uuid": "e40074b9-0000-1000-80de-bd8faf24ce69",
+        "kfd_id": 41285,
+        "node_id": 5,
+        "partition_id": 0
+    },
+    {
+        "gpu": 4,
+        "bdf": "0000:a3:00.0",
+        "uuid": "240074b9-0000-1000-801e-e23889d86865",
+        "kfd_id": 29526,
+        "node_id": 6,
+        "partition_id": 0
+    },
+    {
+        "gpu": 5,
+        "bdf": "0000:ab:00.0",
+        "uuid": "3e0074b9-0000-1000-8069-f9a5c8681780",
+        "kfd_id": 46417,
+        "node_id": 7,
+        "partition_id": 0
+    },
+    {
+        "gpu": 6,
+        "bdf": "0000:b3:00.0",
+        "uuid": "0f0074b9-0000-1000-8033-a17fc1a3785c",
+        "kfd_id": 48987,
+        "node_id": 8,
+        "partition_id": 0
+    },
+    {
+        "gpu": 7,
+        "bdf": "0000:bb:00.0",
+        "uuid": "040074b9-0000-1000-80fd-6fc5ea9b0715",
+        "kfd_id": 31068,
+        "node_id": 9,
+        "partition_id": 0
+    }
+]

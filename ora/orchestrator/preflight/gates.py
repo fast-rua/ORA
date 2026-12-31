@@ -450,25 +450,29 @@ def _execution_resource(plan: Mapping[str, Any]) -> dict[str, Any]:
                 "CUDA_VISIBLE_DEVICES must list numeric GPUs"
             )
         cuda = devices[0]
-        nvidia = shutil.which("nvidia-smi")
-        if nvidia is None:
-            raise ExecutionResourceError("nvidia-smi is unavailable")
-        query = subprocess.run(
-            [
-                nvidia, "--query-gpu=index,memory.free",
-                "--format=csv,noheader,nounits",
-            ],
-            capture_output=True, text=True, timeout=30, check=False,
-        )
-        if query.returncode:
-            raise ExecutionResourceError(
-                query.stderr.strip() or "cannot query GPU resources"
-            )
+        from .resource_inventory import amd_gpu_devices, amd_gpu_query_selected
         inventory: dict[str, int] = {}
-        for line in query.stdout.splitlines():
-            fields = [item.strip() for item in line.split(",")]
-            if len(fields) == 2 and fields[0].isdigit() and fields[1].isdigit():
-                inventory[fields[0]] = int(fields[1])
+        if amd_gpu_query_selected():
+            inventory = {device["index"]: device["free_mib"] for device in amd_gpu_devices()}
+        else:
+            nvidia = shutil.which("nvidia-smi")
+            if nvidia is None:
+                raise ExecutionResourceError("nvidia-smi is unavailable")
+            query = subprocess.run(
+                [
+                    nvidia, "--query-gpu=index,memory.free",
+                    "--format=csv,noheader,nounits",
+                ],
+                capture_output=True, text=True, timeout=30, check=False,
+            )
+            if query.returncode:
+                raise ExecutionResourceError(
+                    query.stderr.strip() or "cannot query GPU resources"
+                )
+            for line in query.stdout.splitlines():
+                fields = [item.strip() for item in line.split(",")]
+                if len(fields) == 2 and fields[0].isdigit() and fields[1].isdigit():
+                    inventory[fields[0]] = int(fields[1])
         if cuda not in inventory:
             raise ExecutionResourceError(f"GPU {cuda} is unavailable")
         # One binding's own floor against live free memory. Co-residency is
